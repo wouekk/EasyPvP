@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: |cffe0484cEasy|rPvP
+## Notes: Open-world PvP tracker: hard-matchup and revenge nameplate badges, nemesis browser, fight recap and a post-fight meter.
+## Author: Marcin W
+## Version: 0.1.0
+## OptionalDeps: EllesmereUI, Polestar
+## SavedVariables: EasyPvPDB
+## IconTexture: Interface\AddOns\EasyPvP\Media\Icon
+## Category: PvP
+
+Core.lua
+Theme.lua
+CombatTracker.lua
+SpellInfo.lua
+Analysis.lua
+Nameplates.lua
+UI_Meter.lua
+UI_Browser.lua
+UI_Options.lua
+MinimapButton.lua
+TestMode.lua
