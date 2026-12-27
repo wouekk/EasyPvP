@@ -1262,6 +1262,7 @@ end
 -- onOpen(key) shows the page's content; build it in .page. .side is the column.
 T.SIDE, T.HEAD = 184, 78
 T.NAME = "|cffe0484cEasy|rPvP"
+-- An entry with a run function is no page: it does that instead of opening one.
 function T.Book(parent, pages, onOpen, onClose)
     local b = CreateFrame("Frame", nil, parent)
     b:SetAllPoints()
@@ -1326,7 +1327,7 @@ function T.Book(parent, pages, onOpen, onClose)
             n.bar:SetVertexColor(r, g, bb, 1)
             n:Paint()
         end)
-        n:SetScript("OnClick", function() click(); b:Open(d[1]) end)
+        n:SetScript("OnClick", function() click(); if d.run then d.run() else b:Open(d[1]) end end)
         b.nav[d[1]] = n
     end
     for i, d in ipairs(pages) do navButton(i, d) end

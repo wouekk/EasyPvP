@@ -44,3 +44,4 @@ First public beta (2026-12-11).
 - Names from every region (2026-12-27):
   - Names in Korean, Chinese and Cyrillic letters show properly in every window, whatever language your game runs in.
   - The search finds Cyrillic and accented names in small letters too, and a name you type gets its capitals.
+- Options in the menu (2026-12-27): the side menu of the recap and of the Nemesis browser has an Options entry, with the themes under Look. It replaces the small gear button in the browser.

@@ -351,11 +351,15 @@ local function PaintButtons()
     T.FreshTip(browser.add); T.FreshTip(browser.remove)
 end
 
+-- Last in both side menus: opens the options window
+local OPTIONS = { "options", "Options", "gear", run = function() E.Fire("OPEN_OPTIONS") end }
+
 local PAGES = {
     { "revenge", "Revenge", "revenge", "Players who killed you, until you clear them." },
     { "killers", "Killers", "skull", "Everyone who has killed you." },
     { "all", "All players", "people", "Every enemy player you have met." },
     { "fights", "Fight log", "list", "Your fights, newest first." },
+    OPTIONS,
 }
 
 local function BuildBrowser()
@@ -369,10 +373,8 @@ local function BuildBrowser()
         B.Refresh()
     end, function() browser:Hide() end)
     browser.book = book
-    local opt = T.IconButton(book.head, "gear", 30, function() E.Fire("TOGGLE_OPTIONS") end, "Options")
-    opt:SetPoint("RIGHT", book.close, "LEFT", -2, 0)
     local meter = T.IconButton(book.head, "meter", 30, function() E.Fire("TOGGLE_METER") end, "PvP meter")
-    meter:SetPoint("RIGHT", opt, "LEFT", -2, 0)
+    meter:SetPoint("RIGHT", book.close, "LEFT", -2, 0)
 
     local c = book.page
     local add = T.Button(c, "Add revenge", 138, 30, AddRevenge, "gold", "revenge", "EasyPvP_BrowserAdd")
@@ -1270,7 +1272,7 @@ local function BuildMarkOptions(parent)
         E.Fire("OPTIONS_CHANGED")
     end)
     reset:SetPoint("LEFT", preview, "RIGHT", 6, 0)
-    local more = T.Button(f, "All options", nil, 28, function() E.Fire("TOGGLE_OPTIONS") end, "quiet", "gear")
+    local more = T.Button(f, "All options", nil, 28, function() E.Fire("OPEN_OPTIONS") end, "quiet", "gear")
     more:SetPoint("LEFT", reset, "RIGHT", 6, 0)
     local note = T.Wrap(T.Text(f, "cap", "faint"), 600, 2)
     note:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 2, -12)
@@ -1301,6 +1303,7 @@ local HUB_PAGES = {
     { "killed", "Top killed", "trophy", "Who you killed most often." },
     { "marks", "Marks", "marks", "Pick the raid marker drawn on enemy nameplates for each mark." },
     { "info", "Info", "info", "What every mark and colour means." },
+    OPTIONS,
 }
 
 function B.BuildHub(parent, onClose)

@@ -296,7 +296,15 @@ function O.Toggle()
     frame:SetShown(not frame:IsShown())
 end
 
+-- From a button in another window: never closes them, only brings them to the front
+function O.Open()
+    Build()
+    frame:Show()
+    frame:Raise()
+end
+
 E.On("TOGGLE_OPTIONS", O.Toggle)
+E.On("OPEN_OPTIONS", O.Open)
 -- also changed on the recap's Marks page
 E.On("OPTIONS_CHANGED", function() if frame and frame:IsShown() then O.Refresh() end end)
 
