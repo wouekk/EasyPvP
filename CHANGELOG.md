@@ -41,3 +41,6 @@ First public beta (2026-12-11).
   - Damage dealt shows how often you cast each spell. The columns for hits and crits, which the game never fills for your own damage, are gone. Damage taken shows them only when the death recap has them.
   - Escape closes the recap. The small meter stays open.
   - Menus in the options are no longer cut off at the bottom of the page.
+- Names from every region (2026-12-27):
+  - Names in Korean, Chinese and Cyrillic letters show properly in every window, whatever language your game runs in.
+  - The search finds Cyrillic and accented names in small letters too, and a name you type gets its capitals.

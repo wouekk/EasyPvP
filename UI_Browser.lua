@@ -11,7 +11,7 @@ local H = T.H
 local B = {}
 E.Browser = B
 
-local pairs, ipairs, tostring, format, lower = pairs, ipairs, tostring, string.format, string.lower
+local pairs, ipairs, tostring, format, lower = pairs, ipairs, tostring, string.format, E.Lower
 local tsort = table.sort
 
 local browser, recap
@@ -126,7 +126,7 @@ end
 local function BuildItems()
     wipe(items)
     local tab = E.P.browser.tab
-    local q = browser and lower(browser.search:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "") or ""
+    local q = browser and E.Trim(lower(browser.search:GetText() or "")) or ""
     if tab == "fights" then
         local list = E.char.encounters
         for i = #list, 1, -1 do
@@ -262,7 +262,7 @@ end
 -- players have the name in the search box, it answers nil, "several".
 local function Meant()
     if selectedKey then return selectedKey, "selected" end
-    local q = (browser.search:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local q = E.Trim(browser.search:GetText() or "")
     local found = q ~= "" and E.FindPlayers(q) or {}
     if #found == 1 then return found[1], "typed" end
     if #found > 1 then return nil, "several" end
@@ -289,7 +289,7 @@ local function LooksLikeName(s) return type(s) == "string" and s:find("^[%a\128-
 -- Marks the player somebody typed. An unknown name only becomes a new player
 -- when it is whole and the player says yes.
 local function MarkByName(text)
-    text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    text = E.Trim(text or "")
     local found = E.FindPlayers(text)
     if #found == 1 then Mark(found[1]) return end
     if #found > 1 then

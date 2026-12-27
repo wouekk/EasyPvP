@@ -367,6 +367,29 @@ function E.CharKey()
     return (E.myName or "?") .. "-" .. (E.myRealm or "?")
 end
 
+-- string.lower only knows A to Z. This also does Cyrillic and accented Latin
+-- letters, so a search in small letters finds those names too. Korean and
+-- Chinese have no capitals.
+local SMALL, BIG = {}, {}
+do
+    local function utf8(c) return string.char(192 + floor(c / 64), 128 + c % 64) end
+    local function pair(big, small) SMALL[utf8(big)], BIG[utf8(small)] = utf8(small), utf8(big) end
+    for c = 0x410, 0x42F do pair(c, c + 32) end                          -- Cyrillic
+    for c = 0x400, 0x40F do pair(c, c + 80) end
+    pair(0x490, 0x491)                                                    -- Ukrainian G
+    for c = 0xC0, 0xDE do if c ~= 0xD7 then pair(c, c + 32) end end       -- accented Latin
+end
+
+function E.Lower(s)
+    s = s:lower()
+    if s:find("[\195\208\210]") then s = s:gsub("[\195\208\210][\128-\191]", SMALL) end
+    return s
+end
+
+-- Spaces are spelled out in name patterns: on some systems %s also matches byte
+-- 160, which is half of a letter in Cyrillic, Korean and Chinese names.
+function E.Trim(s) return (s:gsub("^[ \t\r\n]+", ""):gsub("[ \t\r\n]+$", "")) end
+
 -- WoW Forever: a player is "First Surname". Only the pair is unique; a first
 -- name alone is not, and there is no realm (the realm APIs return ""). The
 -- second value of UnitName / UnitFullName is the surname.
@@ -375,9 +398,9 @@ end
 function E.ParseName(name)
     name = E.PlainString(name)
     if not name then return nil end
-    name = name:gsub("^%s+", ""):gsub("%s+$", "")
+    name = E.Trim(name)
     if name == "" then return nil end
-    local first, rest = name:match("^([^%s%-]+)[%s%-]+(.+)$")
+    local first, rest = name:match("^([^ \t\r\n%-]+)[ \t\r\n%-]+(.+)$")
     if first then return first, rest end
     return name, nil
 end
@@ -393,10 +416,10 @@ function E.MakeKey(name, realm, surname)
     if E.IS_FOREVER then
         surname = E.PlainString(surname) or rest
         if surname then return first .. " " .. surname, first, realm, surname end
-        if realm then return first .. "-" .. realm:gsub("%s+", ""), first, realm end
+        if realm then return first .. "-" .. realm:gsub(" +", ""), first, realm end
         return first, first
     end
-    realm = (realm or rest or E.myRealm or ""):gsub("%s+", "")
+    realm = (realm or rest or E.myRealm or ""):gsub(" +", "")
     return first .. "-" .. realm, first, realm
 end
 
@@ -416,8 +439,12 @@ end
 function E.CapitalizeName(text)
     local first, rest = E.ParseName(text)
     if not first then return nil end
-    -- multi-byte letters are left as typed
-    local function Cap(w) return w:sub(1, 1):upper() .. w:sub(2):lower() end
+    local function Cap(w)
+        w = E.Lower(w)
+        local two = w:sub(1, 2)
+        if BIG[two] then return BIG[two] .. w:sub(3) end
+        return w:sub(1, 1):upper() .. w:sub(2)
+    end
     return rest and (Cap(first) .. " " .. Cap(rest)) or Cap(first)
 end
 
@@ -426,11 +453,11 @@ function E.FindPlayers(text)
     local out, seen = {}, {}
     local first, rest = E.ParseName(text)
     if not first then return out end
-    local want = (rest and (first .. " " .. rest) or first):lower()
+    local want = E.Lower(rest and (first .. " " .. rest) or first)
     local function Check(key, rec)
         if seen[key] then return end
-        local full = (E.FullName(rec) or E.KeyName(key)):lower()
-        if full == want or (not rest and full:match("^%S+") == want) then
+        local full = E.Lower(E.FullName(rec) or E.KeyName(key))
+        if full == want or (not rest and full:match("^[^ ]+") == want) then
             seen[key] = true
             out[#out + 1] = key
         end
@@ -973,8 +1000,8 @@ local HELP = {
 }
 
 local function SlashHandler(msg)
-    msg = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
-    local cmd, rest = msg:match("^(%S*)%s*(.-)$")
+    msg = E.Trim(msg or "")
+    local cmd, rest = msg:match("^([^ ]*) *(.-)$")
     cmd = (cmd or ""):lower()
     if cmd == "" or cmd == "browser" or cmd == "show" then
         E.Fire("TOGGLE_BROWSER")
