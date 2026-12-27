@@ -201,6 +201,19 @@ local function LookupSeen(name, guid)
     return found
 end
 
+-- A busy city shows thousands of players: who was not seen for half an hour is
+-- forgotten. An open fight has its own list of enemies.
+local FORGET = 1800
+local closedDead = {}      -- [key] = when a fight they died in was closed
+function Tr.ForgetOld()
+    local now = GetTime()
+    for _, list in ipairs({ seenByKey, seenByGUID }) do
+        for k, info in pairs(list) do if now - (info.seenAt or 0) > FORGET then list[k] = nil end end
+    end
+    for k, at in pairs(closedDead) do if now - at > FORGET then closedDead[k] = nil end end
+end
+C_Timer.NewTicker(300, Tr.ForgetOld)
+
 -------------------------------------------------------------------------------
 --  Duels
 -------------------------------------------------------------------------------
@@ -418,7 +431,6 @@ end
 
 -- Did you cast at this player in the last seconds? Then a corpse nobody saw
 -- fighting (killed with one spell) is a fight too.
-local closedDead = {}      -- [key] = when a fight they died in was closed
 local function JustAttacked(key)
     if cur and cur.touched[key] then return true end
     for _, c in ipairs(preCasts) do

@@ -428,6 +428,14 @@ function NP.RefreshAll()
     end
 end
 
+-- Several events can ask for it in one frame: once is enough
+local due = false
+local function RefreshSoon(sec)
+    if due then return end
+    due = true
+    C_Timer.After(sec or 0, function() due = false; NP.RefreshAll() end)
+end
+
 -------------------------------------------------------------------------------
 --  Test preview on your current target's plate (any unit, friendly too)
 -------------------------------------------------------------------------------
@@ -481,11 +489,11 @@ end)
 -- PvP switched on or off: a player becomes attackable, or stops being so
 E.RegisterEvent("UNIT_FACTION", function(_, unit)
     if IsSecret(unit) or not unit then return end
-    if unit == "player" then C_Timer.After(0, NP.RefreshAll)
+    if unit == "player" then RefreshSoon()
     elseif unit:find("^nameplate") then Update(unit) end
 end)
 -- a real raid marker appearing in the same slot moves our strip aside
-E.RegisterEvent("RAID_TARGET_UPDATE", function() C_Timer.After(0, NP.RefreshAll) end)
+E.RegisterEvent("RAID_TARGET_UPDATE", function() RefreshSoon() end)
 E.RegisterEvent("PLAYER_LEVEL_UP", function() C_Timer.After(0.2, NP.RefreshAll) end)
 E.RegisterEvent("PLAYER_ENTERING_WORLD", function() C_Timer.After(0.5, NP.RefreshAll) end)
 E.On("REVENGE_CHANGED", NP.RefreshAll)
@@ -493,7 +501,11 @@ E.On("OPTIONS_CHANGED", NP.RefreshAll)
 E.On("ENCOUNTER_FINISHED", function() C_Timer.After(0.2, NP.RefreshAll) end)
 E.On("DATA_CHANGED", NP.RefreshAll)
 -- Skulls expire after the window: re-check once a minute
-C_Timer.NewTicker(60, function() if E.P then NP.RefreshAll() end end)
+C_Timer.NewTicker(60, function()
+    if not E.P then return end
+    NP.RefreshAll()
+    for key, at in pairs(lastAlert) do if GetTime() - at > 1800 then lastAlert[key] = nil end end
+end)
 -- Marker settings live in EllesmereUI's options: re-place when that panel closes
 E.On("LOGIN", function()
     if EllesmereUI and EllesmereUI.RegisterOnHide then
